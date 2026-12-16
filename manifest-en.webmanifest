@@ -1,0 +1,30 @@
+{
+ "id": "app-francesco-urbani",
+ "name": "Francesco Urbani · Driver in Florence",
+ "short_name": "Francesco",
+ "description": "Personal driver and concierge in Florence. Places and stories across Tuscany.",
+ "lang": "en",
+ "start_url": "./?app=en",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#16110b",
+ "theme_color": "#16110b",
+ "icons": [
+  {
+   "src": "icone/icona-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icone/icona-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icone/icona-piena-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

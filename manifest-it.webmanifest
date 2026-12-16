@@ -1,0 +1,30 @@
+{
+ "id": "app-francesco-urbani",
+ "name": "Francesco Urbani · Autista a Firenze",
+ "short_name": "Francesco",
+ "description": "Autista personale e concierge a Firenze. Luoghi e storie della Toscana.",
+ "lang": "it",
+ "start_url": "./?app=it",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#16110b",
+ "theme_color": "#16110b",
+ "icons": [
+  {
+   "src": "icone/icona-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icone/icona-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icone/icona-piena-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
