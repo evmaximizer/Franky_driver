@@ -29,7 +29,7 @@ function scritte(){
   tutti('[data-lingua]',function(b){b.setAttribute('aria-pressed',b.dataset.lingua===LINGUE[L])});
   tutti('[data-wa]',function(a){a.href='https://wa.me/393917984633?text='+encodeURIComponent(t('wa'))});
   $('manifest').href='manifest-'+LINGUE[L]+'.webmanifest';
-  stato();griglia();
+  stato();griglia();mancia();
 }
 
 /* ---------- disegni per i luoghi senza foto ---------- */
@@ -73,7 +73,7 @@ function sposta(h){try{history.replaceState(null,'',h)}catch(e){location.hash=h}
 /* ---------- dove siamo: #, #luoghi, #luoghi/pisa, #luoghi/torre, #grazie ---------- */
 var vista='',dentro=false,quote={};
 function vai(){
-  var h=decodeURIComponent(location.hash.slice(1)).split('/'),v=h[0]==='luoghi'||h[0]==='grazie'?h[0]:'casa',k=h[1],luogo=null,i;
+  var h=decodeURIComponent(location.hash.slice(1)).split(/[\/&?]/),v=h[0]==='luoghi'||h[0]==='grazie'?h[0]:'casa',k=h[1],luogo=null,i;
   if(v==='luoghi'&&k){
     for(i=0;i<CITTA.length;i++)if(CITTA[i].id===k&&citta!==i){citta=i;griglia()}
     if(Object.prototype.hasOwnProperty.call(POSTI,k)&&!CITTA.some(function(c){return c.id===k})){luogo=k;i=cittaDi(k);if(i!==citta){citta=i;griglia()}}
@@ -108,6 +108,25 @@ function manda(){
   if(navigator.share)navigator.share({title:'Francesco Urbani',url:u}).catch(function(){});
   else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){var b=$('manda');b.textContent=t('c_copiato');setTimeout(function(){b.textContent=t('c_manda')},2500)},function(){});
 }
+
+/* ---------- mancia: importo scelto qui, pagamento sulla pagina di PayPal (anche con carta) ---------- */
+var PAYPAL='FJZMK4HLHZACA',euro=0;
+function centesimi(){
+  var s=$('m-euro').value.trim().replace(/\s|€/g,'').replace(',','.');
+  if(!s)return euro?euro*100:0;
+  return /^\d{1,4}(\.\d{1,2})?$/.test(s)?Math.round(parseFloat(s)*100):-1;
+}
+function cifra(c){return new Intl.NumberFormat(LINGUE[L]==='en'?'en-GB':LINGUE[L],{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2}).format(c/100)+' €'}
+function mancia(){
+  var c=centesimi(),buono=c>=100&&c<=100000,scritto=!!$('m-euro').value.trim(),a=$('m-paga'),qui='https://evmaximizer.github.io/Franky_driver/?l='+LINGUE[L]+'#grazie';
+  tutti('[data-euro]',function(b){b.setAttribute('aria-pressed',!scritto&&+b.dataset.euro===euro)});
+  $('m-avviso').textContent=scritto&&!buono?t('m_limite'):'';
+  a.textContent=buono?t('m_paga')+' '+cifra(c):t('m_scegli');a.setAttribute('aria-disabled',!buono);
+  if(buono)a.href='https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&charset=utf-8&business='+PAYPAL+'&item_name='+encodeURIComponent(t('m_nome'))+'&amount='+(c/100).toFixed(2)+'&currency_code=EUR&no_shipping=1&no_note=1&lc='+['US','IT','ES'][L]+'&return='+encodeURIComponent(qui)+'&cancel_return='+encodeURIComponent(qui);
+  else a.removeAttribute('href');
+}
+$('m-euro').addEventListener('input',mancia);
+$('m-euro').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if($('m-paga').href)$('m-paga').click()}});
 
 /* ---------- tenere la pagina sul telefono ---------- */
 var invito=null,iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -152,6 +171,9 @@ document.addEventListener('click',function(e){
   if(d.lingua){L=LINGUE.indexOf(d.lingua);memoria('lingua',d.lingua);scritte();vai()}
   else if(d.citta){citta=+d.citta;sposta('#luoghi/'+CITTA[citta].id);griglia();var y=$('citta').offsetTop;if(window.scrollY>y)window.scrollTo(0,y);var n=$('citta').querySelector('[data-citta="'+citta+'"]');n.focus({preventScroll:true})}
   else if(d.luogo)dentro=true;
+  else if('mancia' in d){e.preventDefault();euro=0;$('m-euro').value='';mancia();$('mancia').showModal()}
+  else if(d.euro){euro=+d.euro;$('m-euro').value='';mancia()}
+  else if(b.id==='m-paga'){if(!b.href)e.preventDefault();else if(navigator.onLine===false){e.preventDefault();$('m-avviso').textContent=t('m_rete')}}
   else if(d.codice)codice(d.codice);
   else if('chiudi' in d)chiudi(b.closest('dialog'));
   else if(b.id==='manda')manda();
