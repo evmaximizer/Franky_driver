@@ -4,7 +4,7 @@ titolo:["Francesco Urbani · Personal Driver & Concierge · Florence","Francesco
 vai:["Skip to the page","Vai alla pagina","Ir a la página"],
 lingua:["Language","Lingua","Idioma"],
 ruolo:["Personal Driver & Concierge · Florence","Autista personale e concierge · Firenze","Conductor personal y concierge · Florencia"],
-saluto:["Welcome to Florence","Benvenuti a Firenze","Bienvenidos a Florencia"],
+saluto:["Welcome on board","Benvenuti a bordo","Bienvenidos a bordo"],
 r_luoghi:["Places & Stories","Luoghi e storie","Lugares e historias"],
 r_luoghi2:["What to see, and the stories behind it","Cosa vedere e le storie dietro","Qué ver y las historias que hay detrás"],
 r_mais:["My Trusted Maisons","Le mie botteghe di fiducia","Mis talleres de confianza"],
