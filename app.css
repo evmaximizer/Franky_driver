@@ -76,6 +76,9 @@ a.ramo:active{background:#fff;border-color:var(--gold)}
 .azienda{background:var(--ink);color:var(--paper);border-radius:6px;padding:18px 16px;margin-top:11px;text-align:center}
 .azienda strong{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.15;display:block}
 .azienda p{font-size:15px;line-height:1.5;color:#e2d7c0;margin:6px 0 13px}
+.recapiti{margin:16px 0 14px;text-align:left}
+.foglio .recapiti .tx{padding:0}
+.recapiti strong{overflow-wrap:anywhere}
 .azienda .pill{color:var(--paper);border-color:var(--gold-soft)}
 .passa{margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}
 .passa .due{margin-top:11px;flex-wrap:wrap}

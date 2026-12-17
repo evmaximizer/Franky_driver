@@ -22,12 +22,14 @@ var L=0;
 function t(k){return T[k][L]}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 
+function wa(k){return 'https://wa.me/393917984633?text='+encodeURIComponent(t(k))}
+
 function scritte(){
   document.documentElement.lang=LINGUE[L];
   tutti('[data-t]',function(e){e.textContent=t(e.dataset.t)});
   tutti('[data-ta]',function(e){e.setAttribute('aria-label',t(e.dataset.ta))});
   tutti('[data-lingua]',function(b){b.setAttribute('aria-pressed',b.dataset.lingua===LINGUE[L])});
-  tutti('[data-wa]',function(a){a.href='https://wa.me/393917984633?text='+encodeURIComponent(t('wa'))});
+  tutti('[data-wa]',function(a){a.href=wa(a.dataset.wa||'wa')});
   $('manifest').href='manifest-'+LINGUE[L]+'.webmanifest';
   stato();griglia();mancia();
 }
@@ -52,7 +54,7 @@ function griglia(){
   $('griglia').innerHTML=CITTA[citta].posti.map(function(k,i){
     var p=POSTI[k];
     return '<a class="luogo'+(i?'':' prima')+'" href="#luoghi/'+k+'" data-luogo="'+k+'"><span class="dis">'+immagine(k)+'</span><span class="cap"><strong>'+esc(p.n[L])+'</strong><small>'+(p.g?t('cibo'):CITTA[citta].n[L])+'</small>'+(i?'':'<span class="anteprima">'+esc(p.t[L])+'</span>')+'</span></a>'
-  }).join('')+'<div class="vino"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-vino"/></svg><div><strong>'+t('vino')+'</strong><p>'+t('vino2')+'</p><a class="pill" href="https://www.fastlivorno.com/" target="_blank" rel="noopener">'+t('azienda')+'</a></div></div>';
+  }).join('')+'<div class="vino"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-vino"/></svg><div><strong>'+t('vino')+'</strong><p>'+t('vino2')+'</p><a class="pill" target="_blank" rel="noopener" href="'+wa('wa_vino')+'">'+t('chiedi')+'</a></div></div>';
   centra();
 }
 function centra(){var c=$('citta'),b=c.querySelector('[aria-pressed=true]');if(b&&c.clientWidth)c.scrollLeft=b.offsetLeft-(c.clientWidth-b.offsetWidth)/2}
@@ -172,6 +174,7 @@ document.addEventListener('click',function(e){
   else if(d.citta){citta=+d.citta;sposta('#luoghi/'+CITTA[citta].id);griglia();var y=$('citta').offsetTop;if(window.scrollY>y)window.scrollTo(0,y);var n=$('citta').querySelector('[data-citta="'+citta+'"]');n.focus({preventScroll:true})}
   else if(d.luogo)dentro=true;
   else if('mancia' in d){e.preventDefault();euro=0;$('m-euro').value='';mancia();$('mancia').showModal()}
+  else if('contatti' in d){e.preventDefault();$('contatti').showModal()}
   else if(d.euro){euro=+d.euro;$('m-euro').value='';mancia()}
   else if(b.id==='m-paga'){if(!b.href)e.preventDefault();else if(navigator.onLine===false){e.preventDefault();$('m-avviso').textContent=t('m_rete')}}
   else if(d.codice)codice(d.codice);
