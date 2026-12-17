@@ -84,8 +84,10 @@ a.ramo:active{background:#fff;border-color:var(--gold)}
 .passa .due{margin-top:11px;flex-wrap:wrap}
 .due{display:flex;gap:8px}
 .due .pill{flex:1 1 auto}
-.mancia{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px 10px;margin-top:14px;min-height:44px;font-size:14px;color:var(--muted)}
+.mancia{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px;font-size:14px;color:var(--muted)}
 .mancia .t{border-bottom:1px solid var(--line);padding-bottom:1px}
+.caffe{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:11px 26px 11px 22px;border-radius:999px;background:#6b4426;color:#fdf8ee;font-size:17px;font-weight:500;line-height:1.15;transition:background .25s}
+.mancia:active .caffe{background:#54341c}
 .pp-logo{height:20px;width:auto}
 
 /* luoghi */
