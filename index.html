@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Francesco Urbani · Personal Driver &amp; Concierge · Florence</title>
 <meta name="description" content="Francesco Urbani, personal driver and concierge in Florence. Places to see across Tuscany and the stories behind them, in English, Italian and Spanish.">
@@ -20,7 +21,7 @@
 <link rel="apple-touch-icon" href="icone/icona-180.png">
 <link rel="preload" href="font/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="font/jost.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=55c9ae73">
+<link rel="stylesheet" href="app.css?v=f293da44">
 </head>
 <body>
 <a class="salta" href="#pagina" data-t="vai">Skip to the page</a>
@@ -37,6 +38,10 @@
   <g id="i-mail" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 6h17v12.500h-17zM4 6.500l8 6.500l8-6.500"/></g>
   <g id="i-sito" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500a8.500 8.500 0 1 0 0 17a8.500 8.500 0 0 0 0-17M3.500 12h17M12 3.500c4.500 5 4.500 12 0 17M12 3.500c-4.500 5-4.500 12 0 17"/></g>
   <g id="i-tel" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6 3h3.500l1.700 4.500-2.200 1.600a12 12 0 0 0 5.900 5.900l1.600-2.200L21 14.500V18a3 3 0 0 1-3.200 3A16 16 0 0 1 3 6.200 3 3 0 0 1 6 3z"/></g>
+  <g id="i-ora" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5.300l3.500 2"/></g>
+  <g id="i-fr" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></g>
+  <g id="i-nave" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M3 14.500h18l-2.500 4.500H6zM6 14.500V10h11.500v4.500M8.500 10V6.500h6V10M11.500 6.500V4"/><path d="M3 21.500c1.500 0 1.500-1 3-1s1.500 1 3 1 1.500-1 3-1 1.500 1 3 1 1.500-1 3-1 1.500 1 3 1"/></g>
+  <g id="i-auto" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M5.500 16H3v-4l2.500-5.500h10L19 11l2 1.500V16h-2.500M9.500 16h5"/><path d="M3.500 11.500H19M11 6.500v5"/><circle cx="7.500" cy="16.500" r="2"/><circle cx="16.500" cy="16.500" r="2"/></g>
   <path id="i-stella" fill="currentColor" d="m12 2 3 7h7l-5.500 4.500 2 7.500-6.500-4.500L5.500 21l2-7.500L2 9h7z"/>
 </defs></svg>
 
@@ -53,6 +58,7 @@
       <p class="ruolo" data-t="ruolo">Personal Driver &amp; Concierge · Florence</p>
       <div class="rombo" aria-hidden="true"><i></i><b></b><i></i></div>
       <p class="saluto" data-t="saluto">Welcome on board</p>
+      <div class="azienda" id="tornate-casa" hidden><strong data-t="tornate">Coming back to Tuscany?</strong><p data-t="tornate2">Get in touch: the company I drive for arranges rides and tours. Ask for Francesco.</p><a class="pill" data-contatti href="https://www.autistapersonale.com/" target="_blank" rel="noopener" data-t="azienda">Contact the company</a></div>
       <div class="rami">
         <a class="ramo" href="#luoghi"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-luoghi"/></svg></span><span class="tx"><strong data-t="r_luoghi">Places &amp; Stories</strong><small data-t="r_luoghi2">What to see, and the stories behind it</small></span></a>
         <a class="ramo" href="maisons/"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-borsa"/></svg></span><span class="tx"><strong data-t="r_mais">My Trusted Maisons</strong><small data-t="r_mais2">Leather and perfume, by introduction</small></span></a>
@@ -84,6 +90,17 @@
     </div>
   </section>
 
+  <!-- IL PROGRAMMA DELLA GIORNATA: c'è solo per chi ha aperto il link di Francesco. La lista la scrive app.js -->
+  <section class="vista" id="v-giornata" aria-labelledby="h-giornata" hidden>
+    <div class="carta">
+      <h1 class="gh" id="h-giornata" tabindex="-1"></h1><p class="gs" id="g-sotto"></p>
+      <div class="ora-dopo" id="g-ora"></div>
+      <ol class="linea" id="g-linea"></ol>
+      <div class="rapidi"><p><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span data-t="scrivi">Write to me on WhatsApp</span></p>
+        <div><a class="pill" data-wa="wa_pronti" href="https://wa.me/393917984633" target="_blank" rel="noopener" data-t="g_pronti">We are ready</a><a class="pill" data-wa="wa_ritardo" href="https://wa.me/393917984633" target="_blank" rel="noopener" data-t="g_ritardo">Running late</a><a class="pill" data-wa="wa_dove" href="https://wa.me/393917984633" target="_blank" rel="noopener" data-t="g_dove">Where are you?</a></div></div>
+    </div>
+  </section>
+
   <!-- LUOGHI -->
   <section class="vista" id="v-luoghi" aria-labelledby="h-luoghi" hidden>
     <div class="tl"><h1 id="h-luoghi" tabindex="-1" data-t="r_luoghi">Places &amp; Stories</h1><p class="senza" id="senza" role="status"></p></div>
@@ -93,7 +110,7 @@
 
   <!-- FINE GIORNATA -->
   <section class="vista" id="v-grazie" aria-labelledby="h-grazie" hidden>
-    <div class="carta fine">
+    <div class="carta fine" id="grazie-normale">
       <div class="ritratto"><img src="assets/francesco-portrait.jpg" width="98" height="98" alt="Francesco Urbani"></div>
       <h1 id="h-grazie" tabindex="-1" data-t="grazie">Thank you</h1>
       <p class="saluto"><span data-t="grazie2">It was a pleasure to show you my Tuscany.</span><br>Francesco</p>
@@ -104,11 +121,25 @@
       <div class="azienda"><strong data-t="tornate">Coming back to Tuscany?</strong><p data-t="tornate2">Get in touch: the company I drive for arranges rides and tours. Ask for Francesco.</p><a class="pill" data-contatti href="https://www.autistapersonale.com/" target="_blank" rel="noopener" data-t="azienda">Contact the company</a></div>
       <a class="mancia" data-mancia href="https://paypal.me/Ost378" target="_blank" rel="noopener"><span class="t" data-t="mancia">Enjoyed the ride?</span><span class="caffe"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-caffe"/></svg><span data-t="caffe">Buy Francesco a coffee</span></span></a>
     </div>
+    <!-- la sera della giornata, e dai giorni dopo per chi l'ha fatta -->
+    <div class="carta fine sera" id="sera" hidden>
+      <div class="ritratto"><img src="assets/francesco-portrait.jpg" width="98" height="98" alt="Francesco Urbani"></div>
+      <h1 id="h-sera" tabindex="-1"></h1>
+      <p class="saluto" data-t="f_grazie">Thank you for your company, Francesco</p>
+      <div class="rombo" aria-hidden="true"><i></i><b></b><i></i></div>
+      <div class="rec"><div class="stelle" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-stella"/></svg><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-stella"/></svg><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-stella"/></svg><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-stella"/></svg><svg width="22" height="22" viewBox="0 0 24 24"><use href="#i-stella"/></svg></div>
+        <p data-t="rec">If the day was special, two lines about it, with my name, would mean a lot to me.</p>
+        <a class="pill piena larga" id="sera-rec" href="https://www.tripadvisor.com/UserReviewEdit-g187897-d7757047" target="_blank" rel="noopener" data-t="f_rec">Write a review</a></div>
+      <a class="mancia" data-mancia href="https://paypal.me/Ost378" target="_blank" rel="noopener"><span class="t" data-t="mancia">Enjoyed the ride?</span><span class="caffe"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-caffe"/></svg><span data-t="caffe">Buy Francesco a coffee</span></span></a>
+      <div class="tieni" id="tieni-sera"><p><b data-t="f_tieni">Keep it for your next trip</b><span data-t="f_tieni2">Places and stories stay here, even without signal</span></p><button type="button" class="pill" data-aggiungi data-t="aggiungi">Add</button></div>
+      <div class="azienda"><strong data-t="tornate">Coming back to Tuscany?</strong><p data-t="tornate2">Get in touch: the company I drive for arranges rides and tours. Ask for Francesco.</p><a class="pill" data-contatti href="https://www.autistapersonale.com/" target="_blank" rel="noopener" data-t="azienda">Contact the company</a></div>
+    </div>
   </section>
 </main>
 
 <nav class="barra" data-ta="menu" aria-label="Menu"><div>
   <a href="#" data-vista="casa"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-casa"/></svg><span data-t="b_casa">Welcome</span></a>
+  <a href="#giornata" data-vista="giornata" hidden><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ora"/></svg><span data-t="b_giornata">Your day</span></a>
   <a href="#luoghi" data-vista="luoghi"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-luoghi"/></svg><span data-t="b_luoghi">Places</span></a>
   <a href="#grazie" data-vista="grazie"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grazie"/></svg><span data-t="b_grazie">Thank you</span></a>
   <a class="wa" data-wa href="https://wa.me/393917984633" target="_blank" rel="noopener"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span>WhatsApp</span></a>
@@ -145,9 +176,10 @@
 <dialog id="codice" aria-labelledby="c-tit"><div class="foglio stretto"><p class="dove" data-t="inquadra">Scan with your camera</p><h2 id="c-tit"></h2><div class="qr" id="c-qr"></div><button type="button" class="pill larga" data-chiudi data-t="chiudi">Close</button></div></dialog>
 <dialog id="guida" aria-labelledby="g-tit"><div class="foglio stretto"><h2 id="g-tit" data-t="i_tit">Keep it on your phone</h2><ol id="g-passi"></ol><button type="button" class="pill piena larga" data-chiudi data-t="chiudi">Close</button></div></dialog>
 
-<script src="testi.js?v=19788fd8"></script>
-<script src="luoghi.js?v=f2593d30"></script>
-<script src="versioni.js?v=88c6905e"></script>
-<script src="app.js?v=fc212a3e"></script>
+<script src="testi.js?v=cef6302a"></script>
+<script src="luoghi.js?v=52da761c"></script>
+<script src="programma.js?v=67a0d146"></script>
+<script src="versioni.js?v=e70f706d"></script>
+<script src="app.js?v=bfc6e6de"></script>
 </body>
 </html>

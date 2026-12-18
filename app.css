@@ -128,6 +128,69 @@ a.ramo:active{background:#fff;border-color:var(--gold)}
 .rec{border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.45);padding:18px 16px}
 .rec p{font-size:16px;line-height:1.5;color:var(--testo);margin-bottom:14px}
 
+/* il programma della giornata */
+.gh{font-size:30px;line-height:1.1;text-wrap:balance}
+.gs{font-size:14.500px;line-height:1.35;color:var(--muted);margin-top:3px}
+#v-giornata time,.ora-dopo .r b,#v-giornata .gs{font-variant-numeric:lining-nums tabular-nums}
+#v-giornata strong,#v-giornata small,#h-giornata{overflow-wrap:anywhere}
+.ap{font-size:.5em;font-weight:500;letter-spacing:.01em}
+.ora-dopo{background:var(--ink);color:var(--paper);border-radius:6px;padding:14px 16px 15px;margin:13px 0 12px;overflow:hidden}
+.ora-dopo .s{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 12px;font-size:14.500px;line-height:1.45;color:#d9ccb1}
+.ora-dopo .s b{font-weight:500;color:var(--gold-soft)}
+.ora-dopo .g{display:flex;align-items:center;gap:16px;margin-top:5px}
+.ora-dopo .g time{font-family:var(--serif);font-weight:600;font-size:47px;line-height:1;white-space:nowrap}
+.ora-dopo .g time .ap{display:inline;font-size:24px;color:inherit}
+.ora-dopo .g>span{min-width:0}
+.ora-dopo .g strong{display:block;font-weight:500;font-size:18px;line-height:1.2}
+.ora-dopo .g small{display:block;font-size:15px;line-height:1.3;color:#d9ccb1}
+.ora-dopo .r{display:flex;align-items:center;gap:9px;margin:13px -16px -15px;padding:10px 16px 11px;border-top:1px solid rgba(201,173,116,.35);background:rgba(201,173,116,.13);font-size:16px;line-height:1.25}
+.ora-dopo .r svg{color:var(--gold-soft)}
+.ora-dopo .r>span{min-width:0}
+.ora-dopo .r small{display:block;font-size:14px;color:#d9ccb1}
+.ora-dopo .r b{margin-left:auto;font-family:var(--serif);font-weight:600;font-size:27px;line-height:1;color:#ecd9ae;white-space:nowrap}
+.ora-dopo .r .ap{font-size:18px;color:inherit;display:inline}
+.linea{list-style:none;margin-top:15px}
+.linea li{position:relative}
+.linea .tp{display:grid;grid-template-columns:48px 15px minmax(0,1fr) auto;gap:0 11px;align-items:center;min-height:66px;padding:5px 0}
+.linea li:not(:last-child)::after,.linea li:not(:first-child)::before{content:"";position:absolute;left:66px;top:50%;height:50%;width:1px;background:var(--gold-soft)}
+.linea li:not(:first-child)::before{top:0}
+.linea time{font-size:17px;font-weight:500;line-height:1.1}
+.linea time .ap{display:block;font-size:13.500px;margin:1px 0 0;color:var(--muted)}
+.linea .pt{width:9px;height:9px;border:1px solid var(--gold);transform:rotate(45deg);background:var(--paper);justify-self:center;z-index:1}
+.linea strong{display:block;font-family:var(--serif);font-weight:600;font-size:21px;line-height:1.1;font-variant-numeric:lining-nums}
+.linea small{display:block;font-size:14px;line-height:1.3;color:var(--muted);margin-top:2px}
+.linea small.st{color:var(--gold-d)}
+.linea small.fa{color:var(--ink);font-weight:500}
+.linea small.nota{margin-top:3px}
+.linea .ft{display:flex;align-items:center;gap:7px;color:var(--gold-d)}
+.linea .dis{width:56px;height:56px;border-radius:5px;border:1px solid var(--line)}
+.linea a.tp:active strong{color:var(--gold-d)}
+.linea .fatta time,.linea .fatta strong,.linea .fatta small{color:#766748}
+.linea .fatta .pt{background:var(--gold-soft)}
+.linea .qui .pt{background:var(--gold);width:13px;height:13px;box-shadow:0 0 0 5px rgba(156,124,65,.2)}
+.linea .arrivo strong{font-size:22px}
+.linea .arrivo .pt{background:var(--ink);border-color:var(--ink);width:12px;height:12px}
+.linea .arrivo time{font-weight:600}
+.rapidi{border-top:1px solid var(--line);margin-top:14px;padding-top:15px}
+.rapidi p{display:flex;gap:8px;align-items:center;font-size:15px}
+.rapidi p svg{color:var(--gold-d)}
+.rapidi div{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.rapidi .pill{flex:1 1 auto;padding:8px 6px;font-size:14.500px;white-space:nowrap}
+#tornate-casa{margin-top:15px}
+#tornate-casa:not([hidden])+.rami{margin-top:11px}
+/* «Grazie» di chi ha fatto la giornata */
+.sera h1{font-size:33px;text-wrap:balance;padding:0 10px}
+.sera .saluto{font-size:20px;margin-top:5px}
+.sera .ritratto{width:84px;height:84px;margin-top:0}
+.sera .rombo{margin:10px 0}
+.sera .rec{padding:15px 16px}
+.sera .stelle{margin-bottom:8px}
+.sera .rec p{font-size:15.500px;line-height:1.42;margin-bottom:11px}
+.sera .mancia{margin-top:13px;gap:8px}
+.sera .tieni{text-align:left}
+.sera .azienda{padding:15px 16px}
+.sera .azienda p{line-height:1.42;margin-bottom:11px}
+
 /* finestre */
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;max-height:94dvh;background:none;color:var(--ink);overflow:visible}
 dialog::backdrop{background:rgba(22,17,11,.82)}
@@ -171,7 +234,8 @@ dialog::backdrop{background:rgba(22,17,11,.82)}
 .barra a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:var(--barra);color:#b5a684;font-size:13px;border-radius:8px}
 .barra a[aria-current]{color:var(--paper)}
 .barra a[aria-current] svg,.barra a.wa{color:var(--gold-soft)}
-@media (max-width:350px){.luogo strong{font-size:18px}.luogo.prima{grid-template-columns:104px 1fr}.nome{font-size:31px}.ramo.spot .pill{padding:9px 12px}}
+@media (max-width:374px){.linea .tp{grid-template-columns:48px 13px minmax(0,1fr) auto;gap:0 8px}.linea li::after,.linea li::before{left:62px!important}.linea .dis{width:48px;height:48px}.linea .ft{gap:3px}.linea strong{font-size:19px}.linea .arrivo strong{font-size:20px}.gh{font-size:27px}.ora-dopo .g{gap:12px}.ora-dopo .g time{font-size:42px}}
+@media (max-width:350px){.linea .dis{width:44px;height:44px}.luogo strong{font-size:18px}.luogo.prima{grid-template-columns:104px 1fr}.nome{font-size:31px}.ramo.spot .pill{padding:9px 12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media (max-width:699px){
   .luogo:nth-child(even):nth-last-child(2){grid-column:1/-1;display:grid;grid-template-columns:calc(50% - 5px) 1fr}

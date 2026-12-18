@@ -2,8 +2,9 @@
 'use strict';
 var T=window.TESTI,CITTA=window.LUOGHI.citta,POSTI=window.LUOGHI.posti,LINGUE=['en','it','es'];
 var $=function(i){return document.getElementById(i)},tutti=function(s,f){Array.prototype.forEach.call(document.querySelectorAll(s),f)};
-var par=new URLSearchParams(location.search);
-function memoria(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+var par=new URLSearchParams(location.search),anteprima=par.has('anteprima')&&window.parent!==window; /* il riquadro «Anteprima» di Francesco: non salva niente */
+function memoria(k,v){if(v!==undefined&&anteprima)return null;try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function scorda(k){try{localStorage.removeItem(k)}catch(e){}}
 
 /* ---------- lingua: link con ?l=, poi scelta fatta, poi lingua del telefono ---------- */
 var L=0;
@@ -31,7 +32,7 @@ function scritte(){
   tutti('[data-lingua]',function(b){b.setAttribute('aria-pressed',b.dataset.lingua===LINGUE[L])});
   tutti('[data-wa]',function(a){a.href=wa(a.dataset.wa||'wa')});
   $('manifest').href='manifest-'+LINGUE[L]+'.webmanifest';
-  stato();griglia();mancia();
+  stato();griglia();mancia();giornata();
 }
 
 /* ---------- disegni per i luoghi senza foto ---------- */
@@ -72,28 +73,175 @@ function scheda(k){
 }
 
 function sposta(h){try{history.replaceState(null,'',h)}catch(e){location.hash=h}}
-/* ---------- dove siamo: #, #luoghi, #luoghi/pisa, #luoghi/torre, #grazie ---------- */
+/* ---------- il programma della giornata ----------
+   Arriva dal link di Francesco (#p=…) e resta solo su questo telefono, finché la giornata non è finita.
+   #g=… è il link di fine giornata: porta solo la data. Le regole (ore, controlli del link) sono in programma.js.
+   Quello che c'è scritto nel link si mostra solo con textContent, mai con innerHTML. */
+var P=window.PROGRAMMA,mappa={},chiusa=null,scelta='',attivo=null,tiene=true,primo=true,fatto={};
+function carica(){
+  if(anteprima||!tiene)return;
+  var m=null,c=null;
+  try{m=JSON.parse(memoria('programmi'))}catch(e){}
+  try{c=JSON.parse(memoria('chiusa'))}catch(e){}
+  mappa=m&&typeof m==='object'&&!Array.isArray(m)?m:{};
+  chiusa=c&&P.buona(String(c.data))&&isFinite(c.quando)?c:null;
+}
+function salva(){
+  if(anteprima)return;
+  var s=JSON.stringify(mappa);
+  if(s==='{}'){scorda('programmi')}else memoria('programmi',s);
+  if(chiusa)memoria('chiusa',JSON.stringify(chiusa));
+  tiene=s==='{}'||memoria('programmi')===s; /* se il telefono non salva, il programma resta almeno nell'indirizzo */
+}
+function oggi(){return P.roma(Date.now()).data}
+/* toglie i programmi finiti e sceglie quello da mostrare: quello del link appena aperto, o il più vicino */
+function rivedi(){
+  carica();
+  var ora=Date.now(),vivi=[],via=false;
+  Object.keys(mappa).forEach(function(d){
+    var p=P.leggi(mappa[d]),f=p&&p.data===d?P.fase(p,ora):'rotto';
+    if((f==='prima'||f==='giornata')&&!(chiusa&&chiusa.data===d&&p.agg<=chiusa.quando)){vivi.push(p);return}
+    delete mappa[d];via=true;
+    if((f==='grazie'||f==='passata')&&(!chiusa||chiusa.data<d))chiusa={data:d,quando:P.fine(p)};
+  });
+  if(via)salva();
+  vivi.sort(function(a,b){return a.data<b.data?-1:1});
+  attivo=vivi.filter(function(p){return p.data===scelta})[0]||vivi[0]||null;
+}
+/* riceve quello che c'è dopo il # e dice quale vista aprire; un link rotto apre la pagina normale */
+function accogli(h){
+  var m=/^([pg])=([A-Za-z0-9_-]*)/.exec(h),p,v,g;if(!m)return h;
+  carica();
+  if(m[1]==='g'){
+    g=P.leggiGrazie(m[2]);
+    if(g){
+      if(!chiusa||chiusa.data<g.data||(chiusa.data===g.data&&chiusa.quando<g.quando))chiusa=g;
+      Object.keys(mappa).forEach(function(d){if(d<g.data)delete mappa[d]});
+      salva();
+    }
+    h=g?'grazie':'';sposta(h?'#'+h:location.pathname+location.search);return h;
+  }
+  p=P.leggi(m[2]);h='';
+  if(p){
+    v=mappa[p.data]&&P.leggi(mappa[p.data]);if(!v||v.agg<=p.agg)mappa[p.data]=m[2]; /* un link vecchio non copre quello corretto */
+    scelta=p.data;salva();rivedi();
+    h=attivo&&attivo.data===p.data?'giornata':chiusa&&chiusa.data===oggi()?'grazie':'';
+  }
+  if(tiene||h!=='giornata')sposta(h?'#'+h:location.pathname+location.search);
+  return h;
+}
+function el(n,c,x){var e=document.createElement(n);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function icona(i,n){
+  var N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),u=document.createElementNS(N,'use');
+  s.setAttribute('width',n);s.setAttribute('height',n);s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');u.setAttribute('href','#i-'+i);s.appendChild(u);return s;
+}
+function quando(m,tag){
+  var o=P.ora(m,L),e=el(tag||'time','',o.t);if(o.s)e.appendChild(el('small','ap',' '+o.s));
+  e.setAttribute('datetime',('0'+Math.floor(m/60)%24).slice(-2)+':'+('0'+m%60).slice(-2));return e;
+}
+/* il rientro è l'ora in cui si parte: lo dicono il nome, la freccia «Firenze → Porto di Livorno» e una riga sotto */
+function nomeRientro(r){return t(P.porto(r)?'g_rientro_p':P.aero(r)?'g_rientro_a':'g_rientro')}
+function notaRientro(r){return t(P.porto(r)?'g_parto_p':P.aero(r)?'g_parto_a':'g_parto')}
+function freccia(p){var da=P.daDove(p,L),a=P.cosa(p.tappe[p.tappe.length-1],L);return da?da+' \u2192 '+a:a}
+function aggiornato(p,o){
+  var a=P.roma(p.agg),q=P.giorni(a.data,o);
+  return t('g_agg')+' '+(q<=0?'':q===1?t('g_ieri')+' ':t('g_il')+' '+P.giornoMese(a.data,L)+' ')+(L===2&&Math.floor(a.min/60)===1?'a la':t('g_alle'))+' '+P.oraT(a.min,L);
+}
+function riquadro(p,ora,o){
+  var n=p.tappe.length-1,q=P.giorni(o,p.data),u=P.punto(p,ora),i=0,s,b='',x,g,r;
+  if(q>0){s=q===1?t('g_ci_domani'):q<7?t('g_ci')+' '+P.giornoSett(p.data,L):t('g_ci')+(L===1?' il ':' ')+P.giornoMese(p.data,L);b=t('g_ora')}
+  else{
+    i=u.prossima<0?n:u.prossima;
+    s=i===0?t(P.porto(p.tappe[0])?'g_ci_porto':'g_ci_oggi'):i===n?nomeRientro(p.tappe[n]):t('g_prossima');
+    b=u.prossima<0?t('g_ora'):P.durata(Math.max(1,Math.ceil((P.istante(p.data,p.tappe[i].o)-ora)/6e4)),L);
+  }
+  if(gia('riquadro',[p.agg,p.data,L,s,b,i]))return;
+  x=$('g-ora');x.textContent='';
+  g=el('div','s');g.appendChild(el('span','',s));g.appendChild(el('b','',b));x.appendChild(g);
+  g=el('div','g');g.appendChild(quando(p.tappe[i].o));r=el('span');r.appendChild(el('strong','',P.cosa(p.tappe[i],L)));
+  s=i===0?p.tappe[0].d.slice(1):i===n?notaRientro(p.tappe[n]):P.sotto(p.tappe[i],L);if(s)r.appendChild(el('small','',s));g.appendChild(r);x.appendChild(g);
+  if(i!==n){
+    r=el('div','r');r.appendChild(icona(P.porto(p.tappe[n])?'nave':'auto',24));g=el('span','',nomeRientro(p.tappe[n]));
+    g.appendChild(el('small','',freccia(p)));
+    r.appendChild(g);r.appendChild(quando(p.tappe[n].o,'b'));x.appendChild(r);
+  }
+}
+function linea(p,ora,o){
+  var n=p.tappe.length-1,u=o<p.data?-1:P.punto(p,ora).qui,x=$('g-linea');
+  if(gia('linea',[p.agg,p.data,L,u]))return;
+  x.textContent='';
+  p.tappe.forEach(function(a,i){
+    var li=el('li',(i<u?'fatta ':'')+(i===u&&i<n?'qui ':'')+(i===n?'arrivo':'')),k=i>0&&i<n?P.luogo(a):'',r=el(k?'a':'div','tp'),s=el('span'),d,f;
+    r.appendChild(quando(a.o));r.appendChild(el('i','pt'));
+    s.appendChild(el('strong','',i===n?nomeRientro(a):P.cosa(a,L)));
+    if(i>0&&i<n&&P.cosaFa(a,L))s.appendChild(el('small','fa',P.cosaFa(a,L)));
+    d=i===0?t('g_partenza')+(a.d?', '+a.d.slice(1):''):i===n?freccia(p)+' · '+t('g_ora'):P.dove(a,L)+(k?' · '+t('g_storia'):'');
+    if(d)s.appendChild(el('small',k?'st':'',d));
+    if(i===n)s.appendChild(el('small','nota',notaRientro(a)));
+    r.appendChild(s);
+    if(k){ /* k è per forza un luogo di luoghi.js: la foto è nostra, non viene dal link */
+      r.href='#giornata/'+k;r.dataset.luogo=k;f=el('span','ft');d=el('span','dis');d.innerHTML=immagine(k);f.appendChild(d);f.appendChild(icona('fr',15));r.appendChild(f);
+    }
+    if(i===u&&i<n)li.setAttribute('aria-current','step');
+    li.appendChild(r);x.appendChild(li);
+  });
+}
+function gia(k,a){a=JSON.stringify(a);if(fatto[k]===a)return true;fatto[k]=a;return false} /* si riscrive solo quello che è cambiato */
+function giornata(){
+  var ora=Date.now(),o=P.roma(ora).data,p=attivo,g;
+  tutti('[data-vista=giornata]',function(a){a.hidden=!p});tutti('[data-vista=grazie]',function(a){a.hidden=!!p});
+  $('tornate-casa').hidden=!!p||!chiusa||chiusa.data>=o;
+  $('tieni').hidden=app||messa||(iphone&&!!p); /* su iPhone l'icona non vede il programma: l'invito torna a giornata finita */
+  $('grazie-normale').hidden=!!chiusa;$('sera').hidden=!chiusa;$('v-grazie').setAttribute('aria-labelledby',chiusa?'h-sera':'h-grazie');
+  if(chiusa){
+    $('h-sera').textContent=t(chiusa.data===o?'f_oggi':'f_dopo');
+    $('sera-rec').href='https://www.tripadvisor.'+['com','it','es'][L]+'/UserReviewEdit-g187897-d7757047';
+    $('tieni-sera').hidden=app||messa||memoria('tenuta')==='1';
+  }
+  if(!p)return;
+  var q=P.giorni(o,p.data);g=P.giro(p,L);
+  $('h-giornata').textContent=q===0?t('g_oggi')+', '+P.dataLunga(p.data,L):q===1?t('g_domani')+', '+P.dataLunga(p.data,L):P.maiusc(P.dataLunga(p.data,L));
+  $('g-sotto').textContent=(g?g+' · ':'')+(g?aggiornato(p,o):P.maiusc(aggiornato(p,o)));
+  riquadro(p,ora,o);linea(p,ora,o);
+}
+/* la pagina aperta va avanti da sola: «Domani» diventa «Oggi», poi arriva «Grazie» */
+function batti(){
+  rivedi();
+  if(vista==='giornata'&&!attivo)vai();else giornata();
+}
+setInterval(batti,15000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)batti()});
+window.addEventListener('pageshow',batti);window.addEventListener('storage',batti);
+
+/* ---------- dove siamo: #, #luoghi, #luoghi/pisa, #luoghi/torre, #grazie, #giornata, #giornata/torre ---------- */
 var vista='',dentro=false,quote={};
 function vai(){
-  var h=decodeURIComponent(location.hash.slice(1)).split(/[\/&?]/),v=h[0]==='luoghi'||h[0]==='grazie'?h[0]:'casa',k=h[1],luogo=null,i;
+  var g=location.hash.slice(1);try{g=decodeURIComponent(g)}catch(e){g=''}
+  g=accogli(g);rivedi();
+  if(primo&&!g){g=attivo?'giornata':chiusa&&chiusa.data===oggi()?'grazie':'';if(g)sposta('#'+g)} /* aperta senza dire dove: si va al programma, o a «Grazie» la sera stessa */
+  if(/^giornata/.test(g)&&!attivo){g=chiusa&&chiusa.data===oggi()?'grazie':'';sposta(g?'#'+g:location.pathname+location.search)}
+  primo=false;
+  var h=g.split(/[\/&?]/),v=h[0]==='luoghi'||h[0]==='grazie'||h[0]==='giornata'?h[0]:'casa',k=h[1],luogo=null,i;
+  if(v==='giornata'&&k&&Object.prototype.hasOwnProperty.call(POSTI,k))luogo=k;
+  giornata();
   if(v==='luoghi'&&k){
     for(i=0;i<CITTA.length;i++)if(CITTA[i].id===k&&citta!==i){citta=i;griglia()}
     if(Object.prototype.hasOwnProperty.call(POSTI,k)&&!CITTA.some(function(c){return c.id===k})){luogo=k;i=cittaDi(k);if(i!==citta){citta=i;griglia()}}
   }
   if(v!==vista){
     var prima=vista;if(prima)quote[prima]=window.scrollY;
-    vista=v;['casa','luoghi','grazie'].forEach(function(x){$('v-'+x).hidden=x!==v});
+    vista=v;['casa','giornata','luoghi','grazie'].forEach(function(x){$('v-'+x).hidden=x!==v});
     tutti('[data-vista]',function(a){if(a.dataset.vista===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-    window.scrollTo(0,v==='luoghi'&&quote[v]||0);
-    if(prima&&!luogo)$('h-'+v).focus({preventScroll:true});
+    window.scrollTo(0,(v==='luoghi'||v==='giornata')&&quote[v]||0);
+    if(prima&&!luogo)$(v==='grazie'&&chiusa?'h-sera':'h-'+v).focus({preventScroll:true});
     if(v==='luoghi')centra();
   }
-  document.title=luogo?POSTI[luogo].n[L]+' · Francesco Urbani':v==='casa'?t('titolo'):t(v==='luoghi'?'r_luoghi':'grazie')+' · Francesco Urbani';
+  document.title=luogo?POSTI[luogo].n[L]+' · Francesco Urbani':v==='casa'?t('titolo'):t(v==='luoghi'?'r_luoghi':v==='giornata'?'b_giornata':'grazie')+' · Francesco Urbani';
   if(luogo)scheda(luogo);else if($('scheda').open)$('scheda').close();
 }
 function chiudi(d){
   if(d.id!=='scheda'){d.close();return}
-  if(dentro){dentro=false;history.back()}else{sposta('#luoghi/'+CITTA[citta].id);vai()}
+  if(dentro){dentro=false;history.back()}else{sposta(vista==='giornata'?'#giornata':'#luoghi/'+CITTA[citta].id);vai()}
 }
 window.addEventListener('hashchange',vai);
 window.addEventListener('popstate',function(){if(location.hash.indexOf('/')<0)dentro=false});
@@ -133,9 +281,9 @@ $('m-euro').addEventListener('keydown',function(e){if(e.key==='Enter'){e.prevent
 /* ---------- tenere la pagina sul telefono ---------- */
 var invito=null,iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 var app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-if(app)$('tieni').hidden=true;
+var messa=false;if(app)memoria('tenuta','1'); /* messa fra le app adesso */
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();invito=e});
-window.addEventListener('appinstalled',function(){$('tieni').hidden=true});
+window.addEventListener('appinstalled',function(){messa=true;memoria('tenuta','1');giornata()});
 function aggiungi(){
   if(invito){
     var i=invito;invito=null;
@@ -153,7 +301,7 @@ var salvate=memoria('salvate')===window.VERSIONE_FOTO?1:0; /* 0 non ancora, 1 tu
 function stato(){
   $('senza').innerHTML=salvate===1?'<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ok"/></svg>'+t('salvati'):t(salvate===2?'salvo':'tocca');
 }
-if(/^http/.test(location.protocol)&&window.isSecureContext&&'serviceWorker' in navigator){
+if(!anteprima&&/^http/.test(location.protocol)&&window.isSecureContext&&'serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',function(e){
     var d=e.data||{};if(d.tipo!=='foto')return;
     salvate=d.fatte===d.tutte?1:d.finito?0:2;memoria('salvate',salvate===1?window.VERSIONE_FOTO:'');stato();
@@ -180,7 +328,15 @@ document.addEventListener('click',function(e){
   else if(d.codice)codice(d.codice);
   else if('chiudi' in d)chiudi(b.closest('dialog'));
   else if(b.id==='manda')manda();
-  else if(b.id==='aggiungi')aggiungi();
+  else if(b.id==='aggiungi'||'aggiungi' in d)aggiungi();
 });
 scritte();vai();
+if(anteprima){
+  window.addEventListener('message',function(e){
+    var s=e.source===window.parent&&e.data&&e.data.programma,p=typeof s==='string'?P.leggi(s):null;
+    if(!p)return;
+    mappa={};mappa[p.data]=s;scelta=p.data;rivedi();sposta('#giornata');vai();
+  });
+  window.parent.postMessage({anteprima:'pronta'},'*'); /* la Driver App sta a un altro indirizzo. Qui non c'è niente di riservato, e quello che arriva si controlla come un link */
+}
 })();
